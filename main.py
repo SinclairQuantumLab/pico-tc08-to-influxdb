@@ -68,7 +68,7 @@ settings_path = sys.argv[1] if len(sys.argv) == 2 else "./settings.toml"
 with open(settings_path, "rb") as f:
     SETTINGS: dict[str, Any] = tomllib.load(f)
 
-SN = str(SETTINGS["sn"])
+SN = str(SETTINGS["SN"])
 period = float(SETTINGS["period_s"])  # in second
 measurement = str(SETTINGS.get("measurement", "TC08logger"))
 enable_influxdb_upload = bool(SETTINGS.get("enable_influxdb_upload", True))

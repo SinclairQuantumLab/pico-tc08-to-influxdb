@@ -14,7 +14,7 @@ terminal_rows=30
 export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 
-get_toml_sn() {
+get_toml_SN() {
     local settings_path="$1"
 
     if [ ! -f "$settings_path" ]; then
@@ -22,7 +22,7 @@ get_toml_sn() {
     fi
 
     awk -F= '
-    /^[[:space:]]*sn[[:space:]]*=/ {
+    /^[[:space:]]*SN[[:space:]]*=/ {
         value=$2
         sub(/#.*/, "", value)
         gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
@@ -59,12 +59,12 @@ if [ ${#py_args[@]} -gt 0 ]; then
     settings_path="${py_args[0]}"
 fi
 
-sn=$(get_toml_sn "$settings_path")
-if [ -z "$sn" ]; then
-    sn="unknown"
+SN=$(get_toml_SN "$settings_path")
+if [ -z "$SN" ]; then
+    SN="unknown"
 fi
 
-terminal_title="Pico TC-08 logger (SN: $sn)"
+terminal_title="Pico TC-08 logger (SN: $SN)"
 set_terminal_layout "$terminal_title"
 echo "Terminal title = $terminal_title"
 echo "Terminal size = ${terminal_columns}x${terminal_rows}"
