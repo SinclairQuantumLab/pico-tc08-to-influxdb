@@ -2,19 +2,20 @@
 
 ## Functions
 
-Periodically read temps from PicoLog TC-08 thermocouple loggers and optionally upload them to Sr group's InfluxDB.
+Periodically read temps from PicoLog TC-08 thermocouple loggers and upload them to Sinclair group's InfluxDB.
 
-This app is intended to be configured per TC-08 unit. In normal use, make one local `settings_*.toml` file for each TC-08 logger, set that file's `sn` to the unit's batch/serial string, and run the app with the matching settings file.
+This app is intended to be configured per TC-08 unit. In normal use, make one local `settings.toml` file (or `settings_<SN>.toml` for each TC-08 logger if there are more than one units), set that file's `SN` to the unit's batch/serial string, and run the app with the matching settings file.
 
 ## Requirements
 
 - PicoSDK C libraries for the TC-08
 - PicoLog TC-08 thermocouple logger and thermocouples
+- [`git`](https://git-scm.com/) version control system
 - [`uv`](https://docs.astral.sh/uv/getting-started/installation/) Python project manager
-- Access to the target InfluxDB bucket, if `enable_influxdb_upload = true`
-- Access to the private [`imaq_config`](https://github.com/SinclairQuantumLab/imaq_config) repository used by this app, if `enable_influxdb_upload = true`
-- TC-08 logger info:
-  - Batch/serial string, found by running `uv run query_device_sn.py`
+- If `enable_influxdb_upload = true`,
+    - Access to the Sinclair Group's private [`imaq_secret`](https://github.com/SinclairQuantumLab/imaq_config) repository.
+    - Access to the target InfluxDB bucket
+- TC-08 loggers' serial numbers
 
 ## Initial setup
 
@@ -22,14 +23,14 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
 
    The native PicoSDK C libraries must be installed on the OS before hardware access works. The PyPI `picosdk` package installed by `uv` is only the Python wrapper.
 
-   Follow the instruction in README of `picosdk-python-wrappers` github repo: <https://github.com/picotech/picosdk-python-wrappers>, depending on the OS. The below is the brief instruction as of 06/23/2024.
+   Follow the instruction in README of [`picosdk-python-wrappers` github repo](https://github.com/picotech/picosdk-python-wrappers), depending on the OS. The below is the brief instruction as of 06/23/2024.
 
     1. Installing `picosdk` C libraries:
         - Windows:
             1. Download `PicoSDK_64_10.7.26.362.exe` from <https://www.picotech.com/downloads>.
             2. Run the `.exe` file to install `picosdk`.
             3. Close and reopen PowerShell after installing PicoSDK so updated system paths are loaded.
-        - Ubuntu: run the below command lines in `bash` terminal:
+        - Linux: run the below command lines in `bash` terminal:
 
             ```bash
             sudo bash -c 'wget -O- https://labs.picotech.com/Release.gpg.key | gpg --dearmor > /usr/share/keyrings/picotech-archive-keyring.gpg'
@@ -37,6 +38,8 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
             sudo apt update
             sudo apt install libusbtc08
             ```
+
+            > **NOTE**: this instruction is for Ubuntu 26.04 LTS & 24.04 TLS according to the [Pico's webpage for Linux software](https://www.picotech.com/downloads/linux) (linked in [`picosdk-python-wrappers` repo](https://github.com/picotech/picosdk-python-wrappers)'s README), but it has been tested and confirmed that it works for **Raspberry Pi** 5 with Raspberry Pi OS as of 2026/11/07. It is suspected that the above method works generally for debian-based linux OSs.
 
     (Optional) installing a GUI software named PicoLog <https://www.picotech.com/downloads> for the OS will help checking the connection to and features of TC-08 device.
 
@@ -58,24 +61,20 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
 
     ```bash
     git clone https://github.com/SinclairQuantumLab/pico-tc08-to-influxdb.git
+    git submodule update --init --recursive
     cd pico-tc08-to-influxdb/
     ```
 
-6. If this checkout will upload to InfluxDB, clone the private `imaq_config` repo into this repo's `imaq_config` folder for InfluxDB info.
+    > **NOTE**: If this app is used only for measurements & local logging and uploading to **InfluxDB is not necessary**, the 2nd line can be removed to avoid attempting to clone the private [`imaq_secret` subrepo](https://github.com/SinclairQuantumLab/imaq_config). 
+    
 
-    ```bash
-    git clone https://github.com/SinclairQuantumLab/imaq_config.git
-    ```
-
-    The local folder name should be `imaq_config`, and `imaq_config/auth.toml` should exist before running `main.py` with InfluxDB upload enabled.
-
-7. Run `uv sync` to install this app.
+6. Run `uv sync` to install this app.
 
     ```bash
     uv sync
     ```
 
-8. Try running `picotest.py` to check if picosdk successfully reads the temperature from the logger.
+7. Try running `picotest.py` to check if picosdk successfully reads the temperature from the logger.
 
     ```bash
     uv run picotest.py
@@ -92,10 +91,10 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
     <__main__.c_float_Array_9 object at 0x000001B1AFA1E760>
     ```
 
-9. Query all TC-08 logger batch/serial strings connected to the computer:
+8. Query all TC-08 logger batch/serial strings connected to the computer:
 
     ```bash
-    uv run query_device_sn.py
+    uv run query_devices.py
     ```
 
     Example output:
@@ -107,9 +106,9 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
 
     Confirm the SNs with the ones labeled on the rear side of the devices.
 
-10. Create and configure a settings file for the TC-08 session. See the next section.
+9. Create and configure a settings file for the TC-08 session. See the next section.
 
-11. Try running `main.py` with the settings file for one TC-08 unit.
+10. Try running `main.py` with the settings file for one TC-08 unit.
 
     ```bash
     uv run main.py settings_B0001_035.toml
@@ -121,7 +120,7 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
     uv run main.py
     ```
 
-12. Check if a relevant way to start up the app in the Starting app section works.
+11. Check if a relevant way to start up the app in the Starting app section works.
 
 ## Creating a settings file
 
