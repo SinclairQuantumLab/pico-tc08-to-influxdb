@@ -27,10 +27,12 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
 
     1. Installing `picosdk` C libraries:
         - Windows:
-            1. Download `PicoSDK_64_10.7.26.362.exe` from <https://www.picotech.com/downloads>.
+            1. Download `PicoSDK` installer from <https://www.picotech.com/downloads>.
             2. Run the `.exe` file to install `picosdk`.
             3. Close and reopen PowerShell after installing PicoSDK so updated system paths are loaded.
-        - Linux: run the below command lines in `bash` terminal:
+        - Linux: 
+        Installing only the driver for TC-08
+        Run the below command lines in `bash` terminal:
 
             ```bash
             sudo bash -c 'wget -O- https://labs.picotech.com/Release.gpg.key | gpg --dearmor > /usr/share/keyrings/picotech-archive-keyring.gpg'
@@ -41,9 +43,20 @@ This app is intended to be configured per TC-08 unit. In normal use, make one lo
 
             > **NOTE**: this instruction is for Ubuntu 26.04 LTS & 24.04 TLS according to the [Pico's webpage for Linux software](https://www.picotech.com/downloads/linux) (linked in [`picosdk-python-wrappers` repo](https://github.com/picotech/picosdk-python-wrappers)'s README), but it has been tested and confirmed that it works for **Raspberry Pi** 5 with Raspberry Pi OS as of 2026/11/07. It is suspected that the above method works generally for debian-based linux OSs.
 
-    (Optional) installing a GUI software named PicoLog <https://www.picotech.com/downloads> for the OS will help checking the connection to and features of TC-08 device.
+             > **NOTE**: for x64 Ubuntu, the full PicoSDK installer can also be downloaded from <https://www.picotech.com/downloads>.
+            
+
+    (Optional) installing a GUI software named PicoLog <https://www.picotech.com/downloads>, if available for the OS and architecture, will help checking the connection to and features of TC-08 devices.
 
 2. **(IMPORTANT) REBOOT THE COMPUTER AFTER INSTALLING `picosdk`**. The path to the library should be appended into the `PATH` environment variable (e.g., `C:\Program Files\Pico Technology\SDK\lib\` in Windows).
+
+3. Connect the logger via USB check if the computer recognize it:
+    - Linux:
+        Run `lsusb` in terminal. The output should have the line that looks like:
+        ``` bash
+        Bus XXX Device YYY: ID ZZZ:WWWW Pico Technology
+        ```
+
 
 3. Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) Python project manager if it has not been installed.
 
